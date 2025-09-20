@@ -1,24 +1,61 @@
-import React from 'react';
-import logo from './logo.svg';
+import React, { useState, useEffect } from 'react';
+import Register from './components/Register';
+import Login from './components/Login';
+import Dashboard from './components/Dashboard';
+import { setAuthToken } from './services/authService';
+import { User } from './types/auth';
 import './App.css';
 
 function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [showLogin, setShowLogin] = useState<boolean>(true);
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    const userData = localStorage.getItem('user');
+
+    if (token && userData) {
+      setAuthToken(token);
+      setUser(JSON.parse(userData));
+      setIsAuthenticated(true);
+    }
+  }, []);
+
+  const handleAuthSuccess = (token: string) => {
+    const userData = localStorage.getItem('user');
+    if (userData) {
+      setAuthToken(token);
+      setUser(JSON.parse(userData));
+      setIsAuthenticated(true);
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setAuthToken(null);
+    setUser(null);
+    setIsAuthenticated(false);
+  };
+
+  if (isAuthenticated && user) {
+    return <Dashboard user={user} onLogout={handleLogout} />;
+  }
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      {showLogin ? (
+        <Login
+          onSuccess={handleAuthSuccess}
+          onSwitchToRegister={() => setShowLogin(false)}
+        />
+      ) : (
+        <Register
+          onSuccess={handleAuthSuccess}
+          onSwitchToLogin={() => setShowLogin(true)}
+        />
+      )}
     </div>
   );
 }

@@ -1,0 +1,53 @@
+.music-notation {
+  display: inline-block;
+  margin: 4px 0;
+  background-color: #fafafa;
+  border-radius: 4px;
+  padding: 4px;
+  border: 1px solid #e0e0e0;
+}
+
+.music-notation.small {
+  width: 200px;
+}
+
+.music-notation.medium {
+  width: 250px;
+}
+
+.music-notation.large {
+  width: 300px;
+}
+
+.music-notation svg {
+  display: block;
+  background-color: white;
+  border-radius: 2px;
+}
+
+/* Ensure staff lines are crisp */
+.music-notation svg line {
+  shape-rendering: crispEdges;
+}
+
+/* Note circles should be smooth */
+.music-notation svg circle {
+  shape-rendering: geometricPrecision;
+}
+
+/* Musical symbols */
+.music-notation svg text {
+  dominant-baseline: central;
+  user-select: none;
+}
+
+/* Fix VexFlow stavenote alignment */
+.music-notation .vf-stavenote {
+  transform: none !important;
+  position: static !important;
+}
+
+/* Reset any VexFlow positioning that might interfere */
+.music-notation svg g {
+  transform: none !important;
+}
